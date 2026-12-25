@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDH — India Digital House | Photo Printing & Stationery</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --indigo: #1e293b;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-top: 0;
+    }
+
+    body.admin-editing {
+      padding-top: 62px;
+    }
+
+    /* Word-style Floating Admin Toolbar */
+    #admin-toolbar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-bottom: 3px solid var(--amber);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    body.admin-editing #admin-toolbar {
+      display: flex;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tb-badge {
+      background: var(--amber);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+
+    .tb-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+
+    .tb-btn:hover {
+      background: #334155;
+    }
+
+    .tb-btn.primary {
+      background: var(--amber);
+      color: #0f172a;
+      border-color: var(--amber);
+    }
+
+    .tb-btn.primary:hover {
+      background: var(--amber-dark);
+      color: #fff;
+    }
+
+    .tb-btn.whatsapp {
+      background: #15803d;
+      border-color: #16a34a;
+      color: #fff;
+    }
+
+    .tb-btn.whatsapp:hover {
+      background: #166534;
+    }
+
+    .tb-btn.add-card {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .tb-btn.add-card:hover {
+      background: #1d4ed8;
+    }
+
+    .tb-btn.danger {
+      background: #991b1b;
+      border-color: #b91c1c;
+    }
+
+    .tb-btn.danger:hover {
+      background: #b91c1c;
+    }
+
+    /* Editable highlights when admin is active */
+    body.admin-editing [contenteditable="true"]:hover {
+      outline: 2px dashed var(--amber);
+      outline-offset: 2px;
+      border-radius: 4px;
+      cursor: text;
+    }
+
+    body.admin-editing [contenteditable="true"]:focus {
+      outline: 2px solid var(--amber);
+      background: rgba(245, 158, 11, 0.08);
+      border-radius: 4px;
+    }
+
+    /* Header & Navbar */
+    header {
+      background: var(--navy);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    body.admin-editing header {
+      top: 56px;
+    }
+
+    .nav-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      background: var(--amber);
+      color: var(--navy);
+      font-weight: 900;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .nav-tab.active {
+      background: var(--amber);
+      color: var(--navy);
+    }
+
+    .admin-trigger {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-left: 6px;
+    }
+
+    .admin-trigger:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* Main Content */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+      min-height: 70vh;
+    }
+
+    /* Shop Photo Banner */
+    .shop-banner-wrapper {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shop-banner-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .shop-banner-placeholder {
+      text-align: center;
+      color: #cbd5e1;
+      padding: 20px;
+    }
+
+    .shop-banner-placeholder h3 {
+      color: #fff;
+      font-size: 1.3rem;
+      margin-bottom: 6px;
+    }
+
+    .shop-banner-controls {
+      display: none;
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    body.admin-editing:not(.preview-mode) .shop-banner-controls {
+      display: flex;
+    }
+
+    .banner-btn {
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      border: 1px solid var(--amber);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    .banner-btn:hover {
+      background: var(--amber);
+      color: var(--navy);
+    }
+
+    .banner-btn.remove {
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    .banner-btn.remove:hover {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 48px 32px;
+      border-radius: 16px;
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: #dbeafe;
+      max-width: 680px;
+      margin: 0 auto 24px;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      background: var(--amber);
+      color: var(--navy);
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .cta-btn:hover {
+      background: var(--amber-dark);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+
+    .card.dragging {
+      opacity: 0.45;
+      border: 2px dashed var(--amber);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+      transform: scale(0.98);
+    }
+
+    .card.drag-over {
+      border: 2px solid #2563eb;
+      background: #eff6ff;
+    }
+
+    /* Card Admin Controls (only visible in edit mode) */
+    .card-controls {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+      user-select: none;
+    }
+
+    body.admin-editing:not(.preview-mode) .card-controls {
+      display: flex;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .card-delete-btn {
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #b91c1c;
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .card-delete-btn:hover {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .card h3 {
+      color: var(--navy);
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+
+    .price-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .card ul {
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    .card li {
+      margin-bottom: 6px;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--navy);
+      color: #cbd5e1;
+      text-align: center;
+      padding: 28px 20px;
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: var(--amber);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 400px;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-box h2 {
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .modal-box p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      border-left: 4px solid var(--amber);
+      font-size: 0.9rem;
+      display: none;
+      z-index: 3000;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 1.6rem; }
+      .shop-banner-wrapper { height: 210px; }
+      body.admin-editing { padding-top: 118px; }
+      body.admin-editing header { top: 112px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden file input for Shop Banner upload -->
+  <input type="file" id="banner-file-input" accept="image/*" style="display: none;" onchange="handleBannerUpload(event)" />
+
+  <!-- Word-Style Admin Toolbar -->
+  <div id="admin-toolbar">
+    <div class="toolbar-group">
+      <span class="tb-badge">ADMIN EDIT MODE</span>
+      <button class="tb-btn" onclick="formatText('bold')" title="Bold"><b>B</b></button>
+      <button class="tb-btn" onclick="formatText('italic')" title="Italic"><i>I</i></button>
+      <button class="tb-btn" onclick="formatText('underline')" title="Underline"><u>U</u></button>
+      <button class="tb-btn add-card" onclick="addNewCard()">+ Add Card</button>
+      <button class="tb-btn" onclick="addNewTab()">+ Add Tab</button>
+      <button class="tb-btn danger" onclick="deleteCurrentTab()">Delete Tab</button>
+    </div>
+    <div class="toolbar-group">
+      <button class="tb-btn whatsapp" onclick="openWhatsappModal()">WhatsApp Number</button>
+      <button class="tb-btn" onclick="openCredsModal()">Change Login</button>
+      <button class="tb-btn" id="preview-btn" onclick="togglePreview()">Preview</button>
+      <button class="tb-btn primary" onclick="saveChanges()">Save Changes</button>
+      <button class="tb-btn" onclick="resetDefaults()">Reset</button>
+      <button class="tb-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <span class="brand-logo editable" data-meta="shortLogo">IDH</span>
+        <span class="brand-name editable" data-meta="shopName">India Digital House</span>
+      </div>
+      <nav id="nav-tabs"></nav>
+    </div>
+  </header>
+
+  <!-- Main Dynamic Content -->
+  <main id="page-content"></main>
+
+  <!-- Footer -->
+  <footer>
+    <p class="editable" data-meta="footerText">© 2026 IDH — India Digital House | Photo Printing & Stationery</p>
+    <p style="margin-top: 6px;">
+      <span class="editable" data-meta="footerContact">Open Daily: 9:00 AM – 9:00 PM • Phone/WhatsApp: +91 98765 43210</span> |
+      <a onclick="openLogin()">Admin Login</a>
+    </p>
+  </footer>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h2>Admin Login</h2>
+      <p>Sign in to edit the website, upload your shop banner, and drag sections around.</p>
+      <div id="login-error" class="error-msg">Invalid username or password.</div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" autocomplete="off" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="tb-btn" onclick="closeLogin()">Cancel</button>
+          <button type="submit" class="tb-btn primary">Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit WhatsApp Number Modal -->
+  <div id="whatsapp-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h2>Edit WhatsApp Order Number</h2>
+      <p>Enter the mobile number with country code (e.g., <strong>919876543210</strong>). Every "Order on WhatsApp" button will use this number.</p>
+      <div id="wa-error" class="error-msg"></div>
+      <form onsubmit="handleSaveWhatsapp(event)">
+        <div class="form-group">
+          <label for="wa-number-input">WhatsApp Number</label>
+          <input type="text" id="wa-number-input" placeholder="e.g. 919876543210" autocomplete="off" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="tb-btn" onclick="closeWhatsappModal()">Cancel</button>
+          <button type="submit" class="tb-btn whatsapp">Save Number</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change Username & Password Modal -->
+  <div id="creds-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h2>Change Username &amp; Password</h2>
+      <p>Enter your current password to update your admin login details.</p>
+      <div id="creds-error" class="error-msg"></div>
+      <form onsubmit="handleChangeCreds(event)">
+        <div class="form-group">
+          <label for="old-password">Current Password</label>
+          <input type="password" id="old-password" required />
+        </div>
+        <div class="form-group">
+          <label for="new-username">New Username</label>
+          <input type="text" id="new-username" autocomplete="off" required />
+        </div>
+        <div class="form-group">
+          <label for="new-password">New Password</label>
+          <input type="password" id="new-password" required />
+        </div>
+        <div class="form-group">
+          <label for="confirm-password">Confirm New Password</label>
+          <input type="password" id="confirm-password" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="tb-btn" onclick="closeCredsModal()">Cancel</button>
+          <button type="submit" class="tb-btn primary">Update Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const DEFAULT_CREDS = {
+      username: "manjunath",
+      password: "1231256"
+    };
+    const STORAGE_KEY_CREDS = "idh_admin_creds";
+    const STORAGE_KEY_TABS = "idh_wysiwyg_tabs";
+    const STORAGE_KEY_META = "idh_wysiwyg_meta";
+    const STORAGE_KEY_WA = "idh_whatsapp_number";
+    const STORAGE_KEY_BANNER = "idh_shop_banner";
+    const DEFAULT_WA_NUMBER = "919876543210";
+
+    const DEFAULT_META = {
+      shortLogo: "IDH",
+      shopName: "India Digital House",
+      footerText: "© 2026 IDH — India Digital House | Photo Printing & Stationery",
+      footerContact: "Open Daily: 9:00 AM – 9:00 PM • Phone/WhatsApp: +91 98765 43210"
+    };
+
+    const DEFAULT_TABS = [
+      {
+        id: "home",
+        title: "Home",
+        html: `
+          <section class="hero">
+            <h1>Quality Photo Prints &amp; Stationery at Unbeatable Prices</h1>
+            <p>Welcome to IDH (India Digital House). We deliver sharp, vibrant photo prints at prices lower than the market, alongside everyday school, college, and office stationery.</p>
+            <a class="cta-btn whatsapp-link" href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer">Order on WhatsApp</a>
+          </section>
+          <div class="grid">
+            <div class="card">
+              <span class="price-badge">Best Market Price</span>
+              <h3>Fast Photo Printing</h3>
+              <ul>
+                <li>Passport &amp; visa size photos in minutes</li>
+                <li>4x6, 5x7, 8x10, and A4 glossy/matte prints</li>
+                <li>Photo framing &amp; lamination available</li>
+              </ul>
+            </div>
+            <div class="card">
+              <span class="price-badge">All Essentials</span>
+              <h3>Stationery Store</h3>
+              <ul>
+                <li>Notebooks, registers, pens &amp; pencils</li>
+                <li>Art, craft, and project supplies</li>
+                <li>Files, folders, Xerox &amp; document scanning</li>
+              </ul>
+            </div>
+            <div class="card">
+              <span class="price-badge">Trusted Locally</span>
+              <h3>Why Choose IDH?</h3>
+              <ul>
+                <li>Lower prices compared to local market rates</li>
+                <li>Friendly, quick, and reliable service</li>
+                <li>Easy photo submission via WhatsApp</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "services",
+        title: "Services & Prices",
+        html: `
+          <section class="hero" style="padding: 36px 24px;">
+            <h1>Our Services &amp; Starting Prices</h1>
+            <p>Transparent, affordable rates for every print and stationery need.</p>
+          </section>
+          <div class="grid">
+            <div class="card">
+              <span class="price-badge">Starting at ₹5</span>
+              <h3>Photo Prints</h3>
+              <ul>
+                <li>4x6 Photo Print — affordable bulk rates</li>
+                <li>Passport Size Set (8 / 16 / 32 copies)</li>
+                <li>A4 Glossy &amp; Matte Prints</li>
+                <li>Custom Photo Frames</li>
+              </ul>
+            </div>
+            <div class="card">
+              <span class="price-badge">Starting at ₹2</span>
+              <h3>Printing &amp; Xerox</h3>
+              <ul>
+                <li>Black &amp; White / Color Printouts</li>
+                <li>Photocopy (Xerox) &amp; Scanning</li>
+                <li>Spiral Binding &amp; Lamination</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "contact",
+        title: "Contact",
+        html: `
+          <section class="hero" style="padding: 36px 24px;">
+            <h1>Visit IDH Today</h1>
+            <p>Click any text below in Admin Mode to update your real address and phone number.</p>
+          </section>
+          <div class="grid">
+            <div class="card">
+              <h3>Shop Address</h3>
+              <p>IDH — India Digital House<br>Main Road, Near Bus Stand<br>Your Area, Your City</p>
+            </div>
+            <div class="card">
+              <h3>Opening Hours &amp; Phone</h3>
+              <p>Monday – Sunday: 9:00 AM to 9:00 PM<br>Phone / WhatsApp: +91 98765 43210<br>Email: idhprints@example.com</p>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    function getAdminCreds() {
+      const saved = localStorage.getItem(STORAGE_KEY_CREDS);
+      return saved ? JSON.parse(saved) : { ...DEFAULT_CREDS };
+    }
+
+    function getWhatsappNumber() {
+      return localStorage.getItem(STORAGE_KEY_WA) || DEFAULT_WA_NUMBER;
+    }
+
+    function getBannerImage() {
+      return localStorage.getItem(STORAGE_KEY_BANNER) || "";
+    }
+
+    function applyWhatsappLinks() {
+      const waNum = getWhatsappNumber();
+      const waUrl = `https://wa.me/${waNum}`;
+      document.querySelectorAll("a.whatsapp-link, a[href*='wa.me/']").forEach(link => {
+        link.href = waUrl;
+      });
+    }
+
+    let tabs = JSON.parse(localStorage.getItem(STORAGE_KEY_TABS)) || DEFAULT_TABS;
+    let meta = JSON.parse(localStorage.getItem(STORAGE_KEY_META)) || DEFAULT_META;
+    let activeTabId = tabs[0]?.id || "home";
+    let isAdmin = sessionStorage.getItem("idh_admin_logged_in") === "true";
+    let isPreview = false;
+    let draggedCard = null;
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 2800);
+    }
+
+    // Shop Banner rendering & upload
+    function renderShopBanner() {
+      const pageContent = document.getElementById("page-content");
+      const existing = pageContent.querySelector(".shop-banner-wrapper");
+      if (existing) existing.remove();
+
+      if (activeTabId !== "home") return;
+
+      const bannerData = getBannerImage();
+      // Hide empty placeholder from normal visitors so the site stays clean
+      if (!bannerData && (!isAdmin || isPreview)) return;
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "shop-banner-wrapper";
+      wrapper.contentEditable = "false";
+
+      if (bannerData) {
+        const img = document.createElement("img");
+        img.src = bannerData;
+        img.alt = "IDH — India Digital House Shop Photo";
+        wrapper.appendChild(img);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "shop-banner-placeholder";
+        ph.innerHTML = `<h3>Shop Photo Banner</h3><p>Click "Upload Shop Photo" to add a picture of India Digital House.</p>`;
+        wrapper.appendChild(ph);
+      }
+
+      const controls = document.createElement("div");
+      controls.className = "shop-banner-controls";
+
+      const uploadBtn = document.createElement("button");
+      uploadBtn.type = "button";
+      uploadBtn.className = "banner-btn";
+      uploadBtn.textContent = bannerData ? "Change Shop Photo" : "Upload Shop Photo";
+      uploadBtn.onclick = () => document.getElementById("banner-file-input").click();
+      controls.appendChild(uploadBtn);
+
+      if (bannerData) {
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "banner-btn remove";
+        removeBtn.textContent = "Remove Photo";
+        removeBtn.onclick = () => {
+          if (confirm("Remove the shop banner photo?")) {
+            localStorage.removeItem(STORAGE_KEY_BANNER);
+            renderShopBanner();
+            showToast("Shop photo removed.");
+          }
+        };
+        controls.appendChild(removeBtn);
+      }
+
+      wrapper.appendChild(controls);
+      pageContent.prepend(wrapper);
+    }
+
+    function handleBannerUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          // Resize to max 1200px wide to keep localStorage fast and compact
+          const maxWidth = 1200;
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          try {
+            localStorage.setItem(STORAGE_KEY_BANNER, compressedDataUrl);
+            renderShopBanner();
+            showToast("Shop banner updated!");
+          } catch (err) {
+            showToast("Image is too large to save in browser storage.");
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    // Add drag handle + delete button to every card & enable mouse drag-and-drop
+    function enhanceCards() {
+      const pageContent = document.getElementById("page-content");
+      pageContent.querySelectorAll(".card").forEach(card => {
+        if (!card.querySelector(".card-controls")) {
+          const bar = document.createElement("div");
+          bar.className = "card-controls";
+          bar.contentEditable = "false";
+
+          const handle = document.createElement("span");
+          handle.className = "drag-handle";
+          handle.innerHTML = "&#8942;&#8942; Drag to move";
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "card-delete-btn";
+          delBtn.textContent = "× Delete";
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            if (confirm("Delete this card?")) {
+              card.remove();
+              saveChanges();
+            }
+          };
+
+          bar.appendChild(handle);
+          bar.appendChild(delBtn);
+          card.prepend(bar);
+        }
+
+        const editing = isAdmin && !isPreview;
+        card.setAttribute("draggable", editing ? "true" : "false");
+
+        card.ondragstart = (e) => {
+          if (!isAdmin || isPreview) return;
+          draggedCard = card;
+          card.classList.add("dragging");
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", "card");
+        };
+
+        card.ondragend = () => {
+          if (draggedCard) draggedCard.classList.remove("dragging");
+          draggedCard = null;
+          pageContent.querySelectorAll(".card").forEach(c => c.classList.remove("drag-over"));
+          saveCurrentTabContentInMemory();
+        };
+
+        card.ondragover = (e) => {
+          if (!draggedCard || draggedCard === card) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          card.classList.add("drag-over");
+        };
+
+        card.ondragleave = () => {
+          card.classList.remove("drag-over");
+        };
+
+        card.ondrop = (e) => {
+          e.preventDefault();
+          card.classList.remove("drag-over");
+          if (!draggedCard || draggedCard === card) return;
+
+          const parent = card.parentNode;
+          const allCards = Array.from(parent.children);
+          const draggedIdx = allCards.indexOf(draggedCard);
+          const targetIdx = allCards.indexOf(card);
+
+          if (draggedIdx < targetIdx) {
+            parent.insertBefore(draggedCard, card.nextSibling);
+          } else {
+            parent.insertBefore(draggedCard, card);
+          }
+          saveChanges();
+          showToast("Card moved!");
+        };
+      });
+    }
+
+    // Add a new editable, movable card to ANY tab
+    function addNewCard() {
+      const pageContent = document.getElementById("page-content");
+      let grid = pageContent.querySelector(".grid");
+      if (!grid) {
+        grid = document.createElement("div");
+        grid.className = "grid";
+        pageContent.appendChild(grid);
+      }
+
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <span class="price-badge">Starting at ₹__</span>
+        <h3>New Service / Item</h3>
+        <ul>
+          <li>Click here to add detail 1</li>
+          <li>Click here to add detail 2</li>
+        </ul>
+      `;
+      grid.appendChild(card);
+      enhanceCards();
+      saveChanges();
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      showToast("New card added! Click to edit or drag to move.");
+    }
+
+    function applyEditMode() {
+      const editing = isAdmin && !isPreview;
+      document.body.classList.toggle("admin-editing", isAdmin);
+      document.body.classList.toggle("preview-mode", isPreview);
+      document.querySelectorAll(".editable").forEach(el => {
+        el.contentEditable = editing ? "true" : "false";
+      });
+      const contentEl = document.getElementById("page-content");
+      contentEl.contentEditable = editing ? "true" : "false";
+      document.getElementById("preview-btn").textContent = isPreview ? "Back to Edit" : "Preview";
+      enhanceCards();
+      renderShopBanner();
+    }
+
+    function renderMeta() {
+      document.querySelectorAll("[data-meta]").forEach(el => {
+        const key = el.getAttribute("data-meta");
+        if (meta[key]) el.innerHTML = meta[key];
+      });
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("nav-tabs");
+      nav.innerHTML = "";
+      tabs.forEach(tab => {
+        const btn = document.createElement("button");
+        btn.className = "nav-tab" + (tab.id === activeTabId ? " active" : "");
+        btn.textContent = tab.title;
+        if (isAdmin && !isPreview) {
+          btn.contentEditable = "true";
+          btn.onblur = () => {
+            const newTitle = btn.textContent.trim();
+            if (newTitle) tab.title = newTitle;
+          };
+        }
+        btn.onclick = () => {
+          saveCurrentTabContentInMemory();
+          activeTabId = tab.id;
+          renderNav();
+          renderContent();
+        };
+        nav.appendChild(btn);
+      });
+
+      if (!isAdmin) {
+        const loginBtn = document.createElement("button");
+        loginBtn.className = "admin-trigger";
+        loginBtn.textContent = "Admin Login";
+        loginBtn.onclick = openLogin;
+        nav.appendChild(loginBtn);
+      }
+    }
+
+    function renderContent() {
+      const current = tabs.find(t => t.id === activeTabId) || tabs[0];
+      if (!current) return;
+      document.getElementById("page-content").innerHTML = current.html;
+      applyWhatsappLinks();
+      applyEditMode();
+    }
+
+    function stripControlsFromHtml(html) {
+      const temp = document.createElement("div");
+      temp.innerHTML = html;
+      temp.querySelectorAll(".card-controls, .shop-banner-wrapper").forEach(el => el.remove());
+      temp.querySelectorAll(".card").forEach(el => {
+        el.removeAttribute("draggable");
+        el.classList.remove("dragging", "drag-over");
+      });
+      return temp.innerHTML;
+    }
+
+    function saveCurrentTabContentInMemory() {
+      if (!isAdmin || isPreview) return;
+      const current = tabs.find(t => t.id === activeTabId);
+      if (current) {
+        current.html = stripControlsFromHtml(document.getElementById("page-content").innerHTML);
+      }
+      document.querySelectorAll("[data-meta]").forEach(el => {
+        meta[el.getAttribute("data-meta")] = el.innerHTML;
+      });
+    }
+
+    function saveChanges() {
+      saveCurrentTabContentInMemory();
+      localStorage.setItem(STORAGE_KEY_TABS, JSON.stringify(tabs));
+      localStorage.setItem(STORAGE_KEY_META, JSON.stringify(meta));
+      applyWhatsappLinks();
+      showToast("All changes saved!");
+    }
+
+    function formatText(cmd) {
+      document.execCommand(cmd, false, null);
+    }
+
+    function addNewTab() {
+      const name = prompt("Enter new tab name (e.g., Gallery, Offers, About Us):");
+      if (!name || !name.trim()) return;
+      saveCurrentTabContentInMemory();
+      const id = "tab-" + Date.now();
+      tabs.push({
+        id,
+        title: name.trim(),
+        html: `
+          <section class="hero" style="padding: 36px 24px;">
+            <h1>${name.trim()}</h1>
+            <p>Click here to edit the subtitle for ${name.trim()}.</p>
+          </section>
+          <div class="grid">
+            <div class="card">
+              <span class="price-badge">Highlight</span>
+              <h3>Section Heading</h3>
+              <p>Start typing your content here, or click <strong>+ Add Card</strong> in the toolbar to add more boxes.</p>
+            </div>
+          </div>
+        `
+      });
+      activeTabId = id;
+      renderNav();
+      renderContent();
+      saveChanges();
+    }
+
+    function deleteCurrentTab() {
+      if (tabs.length <= 1) {
+        showToast("At least one tab must remain.");
+        return;
+      }
+      const current = tabs.find(t => t.id === activeTabId);
+      if (!confirm(`Delete the "${current.title}" tab?`)) return;
+      tabs = tabs.filter(t => t.id !== activeTabId);
+      activeTabId = tabs[0].id;
+      renderNav();
+      renderContent();
+      saveChanges();
+    }
+
+    function togglePreview() {
+      if (!isPreview) saveCurrentTabContentInMemory();
+      isPreview = !isPreview;
+      renderNav();
+      renderContent();
+    }
+
+    function resetDefaults() {
+      if (!confirm("Reset the website back to default content, banner, and WhatsApp number?")) return;
+      localStorage.removeItem(STORAGE_KEY_TABS);
+      localStorage.removeItem(STORAGE_KEY_META);
+      localStorage.removeItem(STORAGE_KEY_WA);
+      localStorage.removeItem(STORAGE_KEY_BANNER);
+      tabs = JSON.parse(JSON.stringify(DEFAULT_TABS));
+      meta = JSON.parse(JSON.stringify(DEFAULT_META));
+      activeTabId = tabs[0].id;
+      renderMeta();
+      renderNav();
+      renderContent();
+      showToast("Website reset to defaults.");
+    }
+
+    // WhatsApp Number Modal
+    function openWhatsappModal() {
+      document.getElementById("wa-number-input").value = getWhatsappNumber();
+      document.getElementById("wa-error").style.display = "none";
+      document.getElementById("whatsapp-modal").classList.add("open");
+      document.getElementById("wa-number-input").focus();
+    }
+
+    function closeWhatsappModal() {
+      document.getElementById("whatsapp-modal").classList.remove("open");
+      document.getElementById("wa-error").style.display = "none";
+    }
+
+    function handleSaveWhatsapp(e) {
+      e.preventDefault();
+      const raw = document.getElementById("wa-number-input").value;
+      const digitsOnly = raw.replace(/\D/g, "");
+      const err = document.getElementById("wa-error");
+
+      if (digitsOnly.length < 10) {
+        err.textContent = "Please enter a valid phone number (at least 10 digits).";
+        err.style.display = "block";
+        return;
+      }
+
+      const finalNumber = digitsOnly.length === 10 ? "91" + digitsOnly : digitsOnly;
+      localStorage.setItem(STORAGE_KEY_WA, finalNumber);
+      applyWhatsappLinks();
+      saveChanges();
+      closeWhatsappModal();
+      showToast(`WhatsApp button updated to +${finalNumber}`);
+    }
+
+    // Login Modal
+    function openLogin() {
+      document.getElementById("login-modal").classList.add("open");
+      document.getElementById("username").focus();
+    }
+
+    function closeLogin() {
+      document.getElementById("login-modal").classList.remove("open");
+      document.getElementById("login-error").style.display = "none";
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value;
+      const creds = getAdminCreds();
+
+      if (user === creds.username && pass === creds.password) {
+        isAdmin = true;
+        isPreview = false;
+        sessionStorage.setItem("idh_admin_logged_in", "true");
+        closeLogin();
+        document.getElementById("username").value = "";
+        document.getElementById("password").value = "";
+        renderNav();
+        renderContent();
+        showToast(`Welcome, ${creds.username}! You can upload your shop banner now.`);
+      } else {
+        document.getElementById("login-error").style.display = "block";
+      }
+    }
+
+    // Change Username & Password Modal
+    function openCredsModal() {
+      const creds = getAdminCreds();
+      document.getElementById("old-password").value = "";
+      document.getElementById("new-username").value = creds.username;
+      document.getElementById("new-password").value = "";
+      document.getElementById("confirm-password").value = "";
+      document.getElementById("creds-error").style.display = "none";
+      document.getElementById("creds-modal").classList.add("open");
+      document.getElementById("old-password").focus();
+    }
+
+    function closeCredsModal() {
+      document.getElementById("creds-modal").classList.remove("open");
+      document.getElementById("creds-error").style.display = "none";
+    }
+
+    function showCredsError(msg) {
+      const err = document.getElementById("creds-error");
+      err.textContent = msg;
+      err.style.display = "block";
+    }
+
+    function handleChangeCreds(e) {
+      e.preventDefault();
+      const creds = getAdminCreds();
+      const oldPass = document.getElementById("old-password").value;
+      const newUser = document.getElementById("new-username").value.trim();
+      const newPass = document.getElementById("new-password").value;
+      const confirmPass = document.getElementById("confirm-password").value;
+
+      if (oldPass !== creds.password) {
+        showCredsError("Current password is incorrect.");
+        return;
+      }
+      if (!newUser) {
+        showCredsError("New username cannot be empty.");
+        return;
+      }
+      if (newPass.length < 4) {
+        showCredsError("New password must be at least 4 characters.");
+        return;
+      }
+      if (newPass !== confirmPass) {
+        showCredsError("New passwords do not match.");
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEY_CREDS, JSON.stringify({
+        username: newUser,
+        password: newPass
+      }));
+      closeCredsModal();
+      showToast("Username & password updated! Use them on your next login.");
+    }
+
+    function logout() {
+      saveChanges();
+      isAdmin = false;
+      isPreview = false;
+      sessionStorage.removeItem("idh_admin_logged_in");
+      renderNav();
+      renderContent();
+      showToast("Logged out safely.");
+    }
+
+    // Initial render
+    renderMeta();
+    renderNav();
+    renderContent();
+  </script>
+</body>
+</html>
